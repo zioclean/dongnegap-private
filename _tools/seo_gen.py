@@ -37,8 +37,8 @@ CAT={
  'camp':('자연휴양림','자연휴양림·야영장','숙박·야영 요금',0),
  'wed':('웨딩홀','웨딩홀','웨딩홀 대관·식대 공개 가격',0),
 }
-MAINCAT={'isa':('이사','이사 가격·업체'),'move':('입주청소','입주청소 가격'),'ac':('에어컨청소','에어컨청소 가격'),'wash':('세탁기청소','세탁기청소 가격'),
- 'mat':('매트리스청소','매트리스청소 가격'),'grout':('줄눈시공','줄눈시공 가격'),'pest':('소독방역','소독·방역 업체'),'tan':('탄성코트','탄성코트 업체'),'build':('준공청소','준공·미화 업체')}
+MAINCAT={'isa':('이사','이사 가격·업체'),'move':('입주청소','입주청소 업체'),'ac':('에어컨청소','에어컨청소 업체'),'wash':('세탁기청소','세탁기청소 업체'),
+ 'mat':('매트리스청소','매트리스청소 업체'),'grout':('줄눈시공','줄눈시공 업체'),'pest':('소독방역','소독·방역 업체'),'tan':('탄성코트','탄성코트 업체'),'build':('준공청소','준공·미화 업체')}
 FULL={'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','광주광역시':'광주','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','경기도':'경기','강원특별자치도':'강원','강원도':'강원','충청북도':'충북','충청남도':'충남','전북특별자치도':'전북','전라북도':'전북','전라남도':'전남','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주'}
 def clean(t): return re.sub(r'\s*\([\d,]+\)\s*$','',t or '').strip()
 def sdn(t):
@@ -106,7 +106,7 @@ if os.path.exists(mp):
         pages[('m:'+c,sd,gu)]={'kind':'m','c':c,'sd':sd,'gu':gu,'hd':r['hd'],'rows':r['rows']}
 def cinfo(k):
     if k.startswith('m:'):
-        a,b=MAINCAT[k[2:]]; return a,b,'공개된 가격이 낮은 순서',0,'#home'
+        a,b=MAINCAT[k[2:]]; return a,b,'우리 동네로 오는 업체와 홈페이지',0,('#isa' if k=='m:isa' else '#clean')
     a,b,c,m=CAT[k]; return a,b,c,m,'#'+k
 def url(k,sd,gu): 
     a=cinfo(k)[0]; return '/'+'/'.join(slug(x) for x in [a,sd,gu] if x)+'/'
@@ -162,13 +162,13 @@ for key,P in pages.items():
         desc=f'{pl} {b} '+' · '.join(bits)+' — '+c+'. '+', '.join(x['n'] for x in it[:3])+' 등. 정부·업체 공개 자료 기준.'
     else:
         hd=P['hd'][1:] if P['hd'] and P['hd'][0]=='번호' else P['hd']; rows=[r[1:] if P['hd'] and P['hd'][0]=='번호' else r for r in P['rows']]
-        rows=[[re.sub(r'(사업자 확인)+','',x).strip() for x in r] for r in rows]
-        for r in rows: r[0]=re.sub(r'(\s+(이사|입주|줄눈|세탁기|소독|청소도 함|운영사 관련|이사 허가|가맹))+$','',r[0]).strip()
+        rows=[[re.sub(r'(요금표 공개|사업자 확인)+','',x).strip() for x in r] for r in rows]
+        for r in rows: r[0]=re.sub(r'(\s+(이사|입주|줄눈|세탁기|에어컨|매트리스|방역|직접등록|요금표 공개|소독|청소도 함|운영사 관련|이사 허가|가맹))+$','',r[0]).strip()
         keep=[i for i in range(len(hd)) if len({r[i] for r in rows if i<len(r)})>1 or i==0]
         hd=[hd[i] for i in keep]; rows=[[r[i] for i in keep if i<len(r)] for r in rows]
         tb='<table><tr>'+''.join(f'<th>{E_(x)}</th>' for x in hd)+'</tr>'+''.join('<tr>'+''.join(f'<td>{E_(x[:160])}</td>' for x in r)+'</tr>' for r in rows)+'</table>'
-        body=f'<h1>{E_(pl)} {E_(b)}</h1><p class="lead">{E_(pl)}에 출장 가능한 업체 중 홈페이지·블로그에 가격을 공개한 곳을 {E_(c)}로 보여 드립니다.</p><a class="cta" href="/#home">동네값에서 전체 업체·가격 계산기 보기 →</a>{tb}'
-        title=f'{pl} {b} - 공개된 가격 비교 | 동네값'; desc=f'{pl} {b}: 업체가 공개한 가격을 낮은 순으로 모았습니다. '+', '.join(r[0][:20] for r in rows[:3])+' 등.'
+        body=f'<h1>{E_(pl)} {E_(b)}</h1><p class="lead">{E_(pl)}에서 일하는 업체를 모았습니다. 금액은 싣지 않으니 업체에 직접 확인하세요.</p><a class="cta" href="/{hs}">동네값에서 전체 업체·홈페이지 보기 →</a>{tb}'
+        title=f'{pl} {b} 목록 | 동네값'; desc=f'{pl} {b}: 우리 동네에서 일하는 업체를 모았습니다. '+', '.join(r[0][:20] for r in rows[:3])+' 등.'
     # 내부 링크
     if gu:
         sib=sorted(bysd[(k,sd)]-{gu})
