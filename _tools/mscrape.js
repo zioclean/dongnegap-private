@@ -9,7 +9,9 @@ const grab=()=>p.evaluate(()=>{const t=document.querySelector('#bld table');cons
  return {hd:hd.slice(0,cut),rows};});
 for(const [c,cn] of cats){ await p.evaluate(c=>document.querySelector(`#catTabs [data-c="${c}"]`).click(),c); await p.waitForTimeout(500);
  const opts=await p.evaluate(()=>[...document.getElementById('rgSido').options].map(o=>[o.value,o.text]));
- for(const [sv,st] of opts){ if(sv==='') continue; await p.selectOption('#rgSido',sv); await p.waitForTimeout(200); res.push({c,cn,sd:st,gu:'',...await grab()}); }
+ for(const [sv,st] of opts){ if(sv==='') continue; await p.selectOption('#rgSido',sv); await p.waitForTimeout(200); let G={hd:[],rows:[]};
+  for(const gp of ['a','b','c']){ if(G.rows.length>=30) break; const bt=await p.$(`#bGrp:not([hidden]) [data-gp="${gp}"]`); if(!bt&&gp!=='a') continue; if(bt){ await bt.click(); await p.waitForTimeout(gp==='c'?400:80); } const x=await grab(); if(x.hd.length) G.hd=x.hd; G.rows.push(...x.rows); }
+  G.rows=G.rows.slice(0,30); res.push({c,cn,sd:st.replace(/\([\d,]+\)/,'').trim(),gu:'',...G}); await p.evaluate(()=>{const b=document.querySelector('#bGrp:not([hidden]) [data-gp="a"]'); if(b) b.click();}); }
  console.error(c,res.length);
 }
 fs.writeFileSync(process.argv[2],JSON.stringify(res));await b.close()})()
