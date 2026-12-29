@@ -8,11 +8,11 @@ const W=[
  ['pharm','pharm','약국','ph',/약국|약\s?(사|살|파)/],
  ['vpharm','vpharm','동물약국','vt',/동물\s?약국|(강아지|고양이|반려).{0,6}약(국|\s|$)|심장사상충/],
  ['vgroom','vgroom','애견미용','vt',/(애견|강아지|고양이|반려견?|개)\s?(미용|털)|펫\s?미용/],
- ['vhotel','vhotel','애견호텔·유치원','vt',/(애견|강아지|고양이|반려견?|펫)\s?(호텔|유치원|맡)|강아지.{0,8}맡/],
- ['vet','vet','동물병원','vt',/동물\s?병원|수의사|(강아지|고양이|반려견|반려묘|멍멍이|댕댕이|냥이).{0,14}(병원|아파|아픈|토해|다쳤|진료|접종|수술)/],
+ ['vhotel','vhotel','애견호텔·유치원','vt',/(애견|강아지|고양이|반려견?|펫)\s?(호텔|유치원|맡)|(강아지|고양이|(^|\s)개)\s?(를|좀)?\s?.{0,6}맡/],
+ ['vet','vet','동물병원','vt',/동물\s?병원|수의사|(강아지|고양이|반려견|반려묘|멍멍이|댕댕이|냥이).{0,14}(병원|아파|아픈|토해|다쳤|진료|접종|수술|중성화|건강\s?검진|설사|스케일링)/],
  ['dent','dent','치과병원','dn',/치과|임플란트|이빨|치통|틀니|스케일링|충치|사랑니|잇몸|크라운|교정|이빨|(^|\s)이가\s?(아|시|빠)/],
- ['ped','ped','소아과','pd',/소아과|소아청소년|(아기|애기|아이|애|아들|딸)[가이는도]?\s?.{0,8}(아파|아픈|열|기침|병원|진료|콧물|설사)/],
- ['ent','ent','이비인후과','en',/이비인후과|축농증|비염|중이염|코막|콧물|편도|(목|귀|코)[이가]?\s?.{0,3}(아프|아파|아픈|막)/],
+ ['ped','ped','소아과','pd',/소아과|소아청소년|(아기|애기|아이|애|아들|딸)[가이는도]?\s?.{0,8}(아파|아픈|열|기침|병원|진료|콧물|설사|토|배\s?아|감기|예방\s?접종|두드러기|발진)/],
+ ['ent','ent','이비인후과','en',/이비인후과|축농증|비염|중이염|코막|콧물|편도|(^|\s)(목|귀|코)(이|가|에서|에|안이|속이)?\s?.{0,4}(아프|아파|아픈|막|소리|먹먹|붓|부었|물이|피|간지)|코피|이명/],
  ['helper','helper','산후도우미','h',/산후\s?도우미|산모\s?도우미|산후\s?관리사/],
  ['birth','birth','산후조리원','b',/조리원|산후\s?조리/],
  ['obgy','obgy','산부인과','ob',/산부인과|분만|출산\s?병원|아기\s?낳|임신/],
@@ -28,10 +28,10 @@ const W=[
  ['aca','aca','학원','a',/학원|보습|(영어|수학|피아노|미술|국어|코딩|논술)\s?(배|가르|다닐)/],
  ['dojo','dojo','태권도·도장','d',/태권도|합기도|유도(?!분)|검도|복싱|권투|도장(?!깨)|주짓수/],
  ['swim','swim','수영장','sp',/수영/],
- ['gym','gym','헬스장','sp',/헬스|피트니스|운동할|근력|(^|\s)짐(\s|$)|pt(?![a-z])/i],
+ ['gym','gym','헬스장','sp',/헬스|피트니스|운동할|근력|피티|(^|\s)짐(\s|$)|pt(?![a-z])/i],
  ['pila','pila','필라테스·요가','y',/필라테스|요가/],
  ['golf','golf','골프연습장','gf',/골프/],
- ['care','care','주야간보호센터','sv',/주야간|주간\s?보호|데이\s?케어|노치원|노인\s?유치원/],
+ ['care','care','주야간보호센터','sv',/주야간|주간\s?보호|데이\s?케어|노치원|노인\s?유치원|낮.{0,6}(어르신|부모님|어머니|아버지|엄마|아빠|할머니|할아버지|노인)|(어르신|부모님|어머니|아버지|할머니|할아버지|노인).{0,4}낮/],
  ['visit','visit','방문요양','sv',/방문\s?요양|요양\s?보호사|재가|(부모님?|어머니|엄마|아버지|아빠|할머니|할아버지)\s?.{0,6}집(으로|에)\s?.{0,4}(오|와)/],
  ['nhome','nhome','요양원','sv',/요양원|요양\s?병원|(부모님?|어머니|엄마|아버지|아빠|할머니|할아버지|치매|노인)[을를은는이가]?\s?.{0,8}(모실|모시|맡|요양|시설)/],
  ['funeral','funeral','장례식장','sv',/장례|빈소|상을\s?당/],
@@ -56,7 +56,10 @@ const C=Object.fromEntries(W.map(([k,h,n,p,w])=>[k,{k,h,n,p,w}]));
 const MEDK=new Set(['pharm','dent','ped','ent','obgy','im']), CLN9=new Set(['pest','tan','grout','ac','wash','mat','move','isa']);
 // 우선순위: 더 구체적인 말이 먼저. 순서가 뒤집히면 안 되는 것만 앞으로
 const ORD=['vpharm','vgroom','vhotel','vet','pest','tan','grout','ac','wash','mat','helper','birth','camp','campg','visit','nhome','care','funeral','study','kinder','kids','ped','dent','ent','obgy','im','pharm','oil','swim','gym','pila','golf','dojo','tutor','aca','univ','elem','mid','high','sdm','wed','fair','move','isa','apt','shop'];
-function cat(q){ if(/(이사|입주|거주|준공|특수|화재|계단|사무실|건물)\s?청소/.test(q)&&!/에어컨|세탁기|매트리스|줄눈/.test(q)) return 'move'; for(const k of ORD) if(C[k].w.test(q)) return k; return ''; }
+function cat(q){ if(/청소기|청소\s?(도구|용품|솔)|세제/.test(q)) return 'shop'; if(/(이사|입주|거주|준공|특수|화재|계단|사무실|건물)\s?청소/.test(q)&&!/에어컨|세탁기|매트리스|줄눈/.test(q)) return 'move';
+  if(/약\s?(을|를|좀)?\s?(사|살|파는|구할)/.test(q)&&!/동물|강아지|고양이|반려|치약/.test(q)) return 'pharm';
+  if(/청소|미화/.test(q)&&!/에어컨|세탁기|통돌이|드럼|매트리스|침대|소파|줄눈|탄성|소독|방역|청소기/.test(q)) return 'move';
+  for(const k of ORD) if(C[k].w.test(q)) return k; return ''; }
 const NOHAVE=/식당|맛집|카페(?!.*스터디)|피부과|안과|정형외과|한의원|성형|미용실|네일|호텔|펜션|모텔|부동산|중고차|세차|정비|은행|편의점|피시방|pc방|노래방|영화|도서관|주차장|택배|인테리어|도배|수리|변호사|세무사/i;
 // ── 조건
 function opts(q,k){ const o={};
@@ -92,7 +95,7 @@ const sdOf=(si,gu)=>+si===14?(KJ.has(gu)?'광주':'전남'):SDS(KIDS.sido[si]);
 const ALIAS={일산:[[7,'고양시 일산동구'],[7,'고양시 일산서구']],홍대:[[0,'마포구']],건대:[[0,'광진구']],신촌:[[0,'서대문구']],이태원:[[0,'용산구']],노량진:[[0,'동작구']],여의도:[[0,'영등포구']],판교:[[7,'성남시 분당구']],평촌:[[7,'안양시 동안구']],산본:[[7,'군포시']],송도:[[3,'연수구']],청라:[[3,'서해구']],위례:[[0,'송파구'],[7,'성남시 수정구'],[7,'하남시']],광교:[[7,'수원시 영통구'],[7,'용인시 수지구']],구로:[[0,'구로구']],남동:[[3,'남동구']],화성:[[7,'화성시']],용산:[[0,'용산구']]};
 const STOPS=new Set('지금 내일 상가 수영 상당 서원 사상 연수 기장 고령 장수 예산 음성 중원 계룡 정선 인제 영동 단원 의성 진도 완도 장성 남동 가정 신당 신사 도화 구로 고성 화성 대신 중앙 신흥 용산 부산진 정자 이동 상동 하동 노은 보정 미아 성인 방화 교육 개포 학교 청소 시장 주안 사직 안정 태평 평화 신정 오류'.split(' '));
 const JOSA=/(에서는|에서|에는|에도|으로|에|로|의|은|는|이|가|을|를|도|쪽|역|근처|주변|인근|사는|살아|지역|동네|요)+$/;
-let GX=null;
+let GX=null, ctx={};
 function gix(){ if(GX) return GX; GX={gu:{},st:{},do:{},ds:{}}; const add=(m,k,v)=>{(m[k]=m[k]||[]).push(v);};
   for(const [si,G] of Object.entries(AREAS)) for(const [gu,a] of Object.entries(G)){ if(/출장소/.test(gu)) continue; if(+si===3&&/^(중구|동구|남구)$/.test(gu)) continue; const t=gu.split(' '); 
     t.forEach((x,i)=>{ const v=i<t.length-1||(t.length===1)? {si:+si,gu:x} : {si:+si,gu}; if(i===0&&t.length>1) v.city=1; const L=GX.gu[x]||[]; if(!L.some(z=>z.si===v.si&&z.gu===v.gu)) add(GX.gu,x,v); const s=x.replace(/(특별자치시|시|군|구)$/,''); if(s.length>1&&!STOPS.has(s)&&!(GX.st[s]||[]).some(z=>z.si===v.si&&z.gu===v.gu)) add(GX.st,s,v); });
@@ -100,7 +103,7 @@ function gix(){ if(GX) return GX; GX={gu:{},st:{},do:{},ds:{}}; const add=(m,k,v
   return GX; }
 const uniq=L=>{const s=new Set(); return L.filter(x=>{const k=x.si+x.gu+(x.dong||''); if(s.has(k)) return false; s.add(k); return true;});};
 function region(q){ const X=gix(), words=q.replace(/[?!.,~"']/g,' ').split(/\s+/).filter(Boolean); let si=null, kj='', G=[], D=[], n='';
-  const W2=[]; words.forEach(w=>{ if(/^고양이/.test(w)) return; W2.push(w); let b=w; while(JOSA.test(b)&&b.replace(JOSA,'').length>1){ b=b.replace(JOSA,''); W2.push(b); } });
+  const W2=[]; words.forEach(w=>{ if(/^고양이/.test(w)) return; W2.push(w); const h=w.replace(/^(서울특별시|서울시|서울|부산|대구|인천|광주|대전|울산|경기도|경기)(?=[가-힣]{2,}(구|시|군|동))/,m=>{ W2.push(m); return ''; }); for(let n=Math.min(6,h.length);n>1;n--){ const a=h.slice(0,n); if((n<w.length)&&/[구시군동읍면]$/.test(a)&&(X.gu[a]||X.do[a])){ W2.push(a); break; } } let b=w; while(JOSA.test(b)&&b.replace(JOSA,'').length>1){ b=b.replace(JOSA,''); W2.push(b); } });
   const used=new Set();
   for(const w of W2){ const m=w.replace(/(특별자치도|특별자치시|특별시|광역시|통합특별시|도|시)$/,''); if(w in SHORT||(m in SHORT&&!(w in X.gu))){ const s=w in SHORT?w:m; if(s==='광주'&&/경기/.test(q)) continue; si=SHORT[s]; used.add(w); if(s==='광주'||s==='전남'||s==='전라남도') kj=s==='광주'?'광주':'전남'; } }
   if(si===null) for(const s of Object.keys(SHORT)) if(q.startsWith(s)&&q.length>s.length){ const r=q.slice(s.length); if(/^[가-힣]{1,4}(구|시|군)/.test(r)){ si=SHORT[s]; W2.push(r.match(/^[가-힣]{1,5}?(구|시|군)/)[0]); break; } }
@@ -111,13 +114,15 @@ function region(q){ const X=gix(), words=q.replace(/[?!.,~"']/g,' ').split(/\s+/
   const g2=L=>G.length?L.filter(x=>G.some(g=>g.si===x.si&&(x.gu===g.gu||x.gu.startsWith(g.gu+' ')))):L;
   for(const w of W2) if(X.do[w]&&w!==n){ const L=g2(f(X.do[w])); if(L.length){ D=L; n=w; break; } }
   if(!D.length&&!G.length) for(const w of W2) if(!used.has(w)&&X.ds[w]&&!cat(w)){ const L=f(X.ds[w]); if(L.length&&L.length<=8){ D=L; n=w; break; } }
-  const mine=L=>AREA&&L.length>1?(L.filter(x=>x.si===+AREA.si&&(x.gu===AREA.gu)).length===1?L.filter(x=>x.si===+AREA.si&&x.gu===AREA.gu):L):L;
+  const mine=L=>{ for(const a of [ctx.r,AREA]) if(a&&L.length>1){ const m=L.filter(x=>x.si===+a.si&&a.gu&&(x.gu===a.gu)); if(m.length===1) return m; } return L; };
   D=mine(D); G=mine(G);
-  if(D.length){ D=uniq(D); return D.length===1?{ok:D[0],n}:{ask:D,n}; }
-  if(G.length){ G=uniq(G); return G.length===1?{ok:G[0],n}:{ask:G,n}; }
+  if(D.length){ D=uniq(D); return D.length===1?{ok:{...D[0],n},n}:{ask:D,n}; }
+  if(G.length){ G=uniq(G); return G.length===1?{ok:{...G[0],n},n}:{ask:G,n}; }
   if(si!==null) return {ok:{si,gu:'',kj}};
   return {}; }
 const rName=r=>r.all?'전국':[r.gu?sdOf(r.si,r.gu.split(' ')[0]):(r.kj||SDS(KIDS.sido[r.si])),r.gu==='세종특별자치시'?'':r.gu,r.dong].filter(Boolean).join(' ');
+const NMS=/^([가-힣a-z0-9]{2,14}?)(초등학교|여자중학교|중학교|여자고등학교|고등학교|대학교|유치원|어린이집)(은|는|이|가|을|를|의|에|요)?$/i;
+function byName(q){ for(const w of q.replace(/[?!.,]/g,' ').split(/\s+/)){ const m=w.match(NMS); if(!m||/^(국립|공립|사립|국공립|좋은|우리)$/.test(m[1])||m[2]!=='대학교'&&/^(국립|공립|사립|시립|구립|도립|국공립|전문|병설|단설|우리|근처|동네|직장|가정|민간|특성화|남자|여자|좋은|전국|영어|숲|서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|제주|충북|충남|전북|전남|경북|경남)$/.test(m[1])||/[구시군동읍면]$/.test(m[1])&&(gix().gu[m[1]]||gix().do[m[1]])) continue; return m[1]+m[2]; } return ''; }
 // ── 화면 움직이기
 const fire=el=>el.dispatchEvent(new Event('change',{bubbles:true}));
 const txt=o=>o.textContent.replace(/\s*\([\d,]+\)\s*$/,'').trim();
@@ -170,6 +175,7 @@ async function go(k,r,o){ const c=C[k], used=[], miss=[];
   if(k==='dojo') B(o.dojo,'dKind',o.dojo,o.dojo); if(k==='pila') B(o.y,'yKind',o.y,o.y==='1'?'요가':'필라테스'); if(k==='golf') B(o.gf,'gfKind',o.gf,'스크린골프'); if(k==='study') B(o.st,'stKind',o.st,o.st==='1'?'독서실':'스터디카페');
   if(P==='a') B(o.rl,'aRealm',o.rl,{0:'보습',1:'외국어',2:'예능'}[o.rl]); if(P==='s'||k==='univ'){ B(o.pub,P==='s'?'sFond':'unEst',P==='s'?'공립':'국공립','공립'); B(o.pri,P==='s'?'sFond':'unEst','사립','사립'); } if(k==='univ') B(o.cheap,'unSort','fee','등록금 낮은 순');
   if(k==='birth') { B(o.vip,'bRoom','s','특실'); B(1,'bSort','lo','낮은 가격순'); } if(k==='helper') B(o.cheap,'hSort','lo','낮은 가격순');
+  if(o.name&&qe){ qe.value=o.name; qe.dispatchEvent(new Event('input',{bubbles:true})); used.push('이름에 '+o.name); }
   await wait(80);
   const box=document.getElementById(P+'Sum'), list=[...document.querySelectorAll('#'+P+'List>li')].filter(l=>l.querySelector('.nm')).slice(0,5).map(l=>{ const x=l.querySelector('.nm').cloneNode(true), tags=[...x.querySelectorAll('.kty,.gr')].map(e=>e.textContent); x.querySelectorAll('.kty,.gr,.ext').forEach(e=>e.remove()); const pr=l.querySelector('.pr b'); return {b:x.textContent.trim(),s:(l.querySelector('.ad')||{}).textContent||'',t:tags.slice(0,3),p:pr?pr.textContent.trim():''}; });
   let n=null; if(P==='ol') n=document.querySelectorAll('#olList .nm').length; else if(box&&box.querySelector('b')) n=+box.querySelector('b').textContent.replace(/\D/g,'')||0;
@@ -187,13 +193,13 @@ const css=`.akb{position:fixed;right:16px;bottom:20px;z-index:40;display:inline-
 @media(max-width:700px){.akb{bottom:70px}.akw{right:0;left:0;bottom:0;width:auto;max-width:none;height:min(86dvh,680px);border-radius:16px 16px 0 0}}`;
 document.head.insertAdjacentHTML('beforeend','<style>'+css+'</style>');
 document.body.insertAdjacentHTML('beforeend',`<button type="button" class="akb" id="akB">말로 찾기</button><div class="akw" id="akW" role="dialog" aria-label="동네값 도우미" hidden><div class="akh"><b>동네값 도우미</b><button type="button" id="akX" aria-label="닫기">×</button></div><div class="akl" id="akL" aria-live="polite"></div><form class="akf" id="akF"><input id="akQ" maxlength="100" autocomplete="off" enterkeyhint="search" aria-label="물어보기" placeholder="예: 강서구 일요일 여는 약국"><button type="submit">찾기</button></form><p class="akn">동네값에 실린 공개 정보에서만 찾습니다. 이름·전화번호 같은 개인정보는 적지 마세요.</p></div>`);
-const L=$$('#akL'); let ctx={}, busy=false;
+const L=$$('#akL'); let busy=false;
 function msg(h,u){ const d=document.createElement('div'); d.className='akm '+(u?'u':'a'); if(u) d.textContent=h; else d.innerHTML=h; L.appendChild(d); L.scrollTop=u?L.scrollHeight:Math.max(0,((d.previousElementSibling&&d.previousElementSibling.classList.contains('u')&&d.previousElementSibling)||d).offsetTop-L.offsetTop-10); return d; }
 const EX=['강서구 일요일 여는 약국','화곡동 어린이집 자리 있는 곳','강남구 믿을 만한 입주청소','수원 휘발유 싼 주유소'];
 const chips=(A)=>`<div class="akc">${A.map(([l,q,g])=>`<button type="button" class="${g?'go':''}" data-q="${E(q)}">${E(l)}</button>`).join('')}</div>`;
 function hello(){ if(L.children.length) return; msg(`<p>어느 동네에서 무엇을 찾으세요? 말하듯이 적어 주세요.</p>${chips(EX.map(x=>[x,x]))}`); }
 function open(q){ $$('#akW').hidden=false; $$('#akB').hidden=true; hello(); if(q) ask(q); else if(matchMedia('(hover:hover)').matches) $$('#akQ').focus(); }
-function close(){ $$('#akW').hidden=true; $$('#akB').hidden=false; }
+function close(){ $$('#akW').hidden=true; $$('#akB').hidden=false; if(held){ held=false; ckOpen(); } }
 $$('#akB').addEventListener('click',()=>open()); $$('#akX').addEventListener('click',close);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$$('#akW').hidden) close(); });
 $$('#akF').addEventListener('submit',e=>{ e.preventDefault(); const v=$$('#akQ').value.trim(); if(!v||busy) return; $$('#akQ').value=''; ask(v); });
@@ -205,6 +211,8 @@ const areas=()=>new Promise((r,x)=>{ if(AREAS) return r(); withAreas(r); setTime
 async function ask(q){ if(busy) return; busy=true; msg(q,1); try{
   if(/죽고\s?싶|자살|극단적/.test(q)) return msg('<p>많이 힘드신 것 같습니다. 지금 바로 이야기할 수 있는 곳이 있습니다.</p><p><b>자살예방상담전화 109</b> (24시간), 위급하면 <b>119</b></p>');
   if(/숨을?\s?(못|안)|의식|쓰러|경련|발작|피가\s?(안|많)|가슴이?\s?(아|조)|삼켰|119/.test(q)) return msg('<p><b>위급하면 먼저 119에 전화하세요.</b></p><p>119에서 지금 진료 가능한 병원과 약국도 24시간 안내합니다.</p>');
+  if(/^(안녕|하이|헬로|반가|ㅎㅇ|hello|hi)/i.test(q)&&q.length<9) return msg(`<p>안녕하세요. 어느 동네에서 무엇을 찾으세요?</p>${chips(EX.map(x=>[x,x]))}`);
+  if(/응급실/.test(q)&&!/소아과|내과|이비인후과/.test(q)) return msg('<p><b>응급실은 119에 전화하시면 지금 받을 수 있는 가까운 곳을 바로 안내합니다.</b></p><p>동네값의 병원 정보는 실시간이 아니라서 응급실 찾기에는 맞지 않습니다.</p>');
   await areas(); let k=cat(q), R=region(q), viaAI=false, qq=q;
   const left=q.replace(/[^가-힣a-z0-9\s]/gi,' ').split(/\s+/).filter(w=>w&&!(w in SHORT)&&!(R.n&&w.startsWith(R.n))&&!(R.ok&&[R.ok.gu,R.ok.dong].some(g=>g&&g.split(' ').some(x=>w.startsWith(x)||(x.length>2&&w.startsWith(x.slice(0,-1)))))&&true)).join(' ').replace(/지금|현재|문\s?연|토요일|일요일|주말|공휴일|야간|저녁|응급실|저렴|추천|안전|믿을|만한|괜찮|좋은|후기|리뷰|근처|주변|가까운|우리|동네|입주|거주|준공|특수|사무실|정기|법인|개인|사업자|신고|허가|홈페이지|자리|대기|없는|있는|여는|버스|차량|국공립|공립|사립|경유|휘발유|알뜰|등급|만?\s?\d\s?[세살]|싼|곳|데|업체|그럼|그러면|거기|여기|다시|말고|전국|전체|찾아|보여|알려|해|줘|주세요|있어|어때|에서|으로|까지|에는|[는은도만요로에의]/g,'').replace(/\s/g,'');
   if(!k&&!(ctx.k&&left.length<2&&(R.ok||R.ask||/전국/.test(q)||Object.keys(opts(q,ctx.k)).some(x=>x!=='fx'||opts(q,ctx.k).fx)))){
@@ -215,6 +223,7 @@ async function ask(q){ if(busy) return; busy=true; msg(q,1); try{
   const same=!k||k===ctx.k; const o=opts(qq,k||ctx.k); if(!k){ k=ctx.k; const p=ctx.o||{}; for(const x in p) if(x!=='rev'&&!(x in o)) o[x]=p[x]; if(CLN9.has(k)) o.fx=(p.fx||0)|(o.fx||0); }
   ctx={k,o,r:ctx.r,ai:viaAI};
   if(/전국/.test(q)) return await run(k,{all:1},o);
+  const nm=['elem','mid','high','univ','kinder','kids'].includes(k)?byName(q):''; if(nm){ delete o.good; const x=R.ok&&R.ok.n&&!nm.startsWith(R.ok.n)?R.ok:{all:1}; return await run(k,x,{name:nm}); }
   if(R.ask){ const n=R.ask.length; return msg(`<p>'${E(R.n)}' 어디인가요? 같은 이름이 여러 곳에 있습니다.</p><div class="akc">${R.ask.slice(0,12).map(r=>`<button type="button" data-rg="${E(JSON.stringify(r))}">${E(rName(r))}</button>`).join('')}</div>${n>12?'<p><small>구 이름까지 적어 주시면 바로 찾습니다.</small></p>':''}`); }
   let r=R.ok; if(!r&&AREA&&(o.near||!ctx.r)) r={si:AREA.si,gu:AREA.gu,dong:o.near&&AREA.dong||'',mine:1}; if(!r&&ctx.r&&!o.near) r=ctx.r;
   if(!r&&['shop','fair','sdm','wed','univ','camp'].includes(k)) r={all:1};
@@ -238,6 +247,8 @@ async function run(k,r,o){ busy=true; const w=msg('<p>찾는 중입니다…</p>
   if(!x.n) return msg(`${head}<p>조건에 맞는 곳이 없습니다. 조건을 줄이거나 옆 동네로 찾아보세요.</p>${no.map(t=>`<p><small>${E(t)}</small></p>`).join('')}${x.used.length?chips([['조건 없이 보기',rName(r)+' '+c.n]]):''}`);
   msg(`${head}<ol>${x.list.map(i=>`<li>${i.p?`<i>${E(i.p)}</i>`:''}<b>${E(i.b)}</b><span>${E([i.s,...(i.t||[])].filter(Boolean).join(' · '))}</span></li>`).join('')}</ol>${o.rev?`<p>동네값에는 후기가 없습니다. 네이버에서 찾아보실 수 있습니다.</p>`:''}${no.map(t=>`<p><small>${E(t)}</small></p>`).join('')}<div class="akc"><button type="button" class="go" data-see="1">${x.n>5?`${(+x.n).toLocaleString()}곳 모두 보기`:'목록에서 보기'}</button>${o.rev?`<a href="${E(NV)}" target="_blank" rel="noopener">네이버 후기 찾기</a>`:''}</div>`);
  }catch(e){ console.error(e); w.remove(); msg('<p>자료를 불러오지 못했습니다. 잠시 뒤 다시 물어봐 주세요.</p>'); } finally{ busy=false; } }
+// 도우미가 열려 있으면 '꼭 확인하세요' 창을 미뤘다가 닫을 때 띄운다
+let held=false; const ckp=$$('#ckPop'); if(ckp) new MutationObserver(()=>{ if(!ckp.hidden&&!$$('#akW').hidden){ ckp.hidden=true; held=true; } }).observe(ckp,{attributes:true,attributeFilter:['hidden']});
 // 첫 화면 입력창
 function home(){ const b=$$('#hBan'); if(!b||$$('#akHome')) return; b.insertAdjacentHTML('beforebegin','<form class="akhome" id="akHome"><input id="akHQ" maxlength="100" autocomplete="off" enterkeyhint="search" aria-label="말로 찾기" placeholder="예: 강서구 일요일 여는 약국"><button type="submit">말로 찾기</button></form>'); $$('#akHome').addEventListener('submit',e=>{ e.preventDefault(); const v=$$('#akHQ').value.trim(); $$('#akHQ').value=''; $$('#akHQ').blur(); open(v); }); }
 home();
