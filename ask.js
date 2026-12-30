@@ -133,9 +133,9 @@ const until=async(f,ms)=>{const t=Date.now(); while(Date.now()-t<ms){ try{ if(f(
 async function go(k,r,o){ const c=C[k], used=[], miss=[];
   if(['shop','fair','sdm'].includes(k)){ location.hash='#'+c.h; return {n:null,used,miss,list:[]}; }
   if(CLN9.has(k)){ location.hash='#'+(k==='isa'?'isa':'clean'); await until(()=>!$$('#v-main').hidden,3000); FX.clear(); goCat(k); 
-    if(k==='move'&&!CLDIR.rows.length) await until(()=>CLDIR.rows.length,15000);
+    if(k==='move'&&!CLDIR.rows.length) clLoad(), await until(()=>CLDIR.rows.length,15000);
     let s='전체',g=''; if(!r.all){ s=r.gu?sdOf(r.si,r.gu.split(' ')[0]):(r.kj||SDS(KIDS.sido[r.si])); g=(r.gu||'').split(' ')[0]; if(g&&!(ADMIN_GU[s]||[]).includes(g)) g=(ADMIN_GU[s]||[]).includes(OLDGU[g])&&s==='인천'?OLDGU[g]:''; if(s==='세종') g=''; }
-    FX.clear(); setRegion(s,g); const tn={1:'사업자 확인됨',2:k==='isa'?'이사 허가 있음':'영업신고 있음',4:'홈페이지 있음',8:'법인',16:'개인',32:'신고 5년 이상',64:'입주청소',128:'거주·이사청소',256:'준공·인테리어 후',512:'특수·화재·쓰레기집',1024:'사무실·건물 정기'};
+    FX.clear(); setRegion(s,g); const tn={1:k==='isa'?'사업자 확인됨':'사업자번호 공개',2:k==='isa'?'이사 허가 있음':'영업신고 있음',4:'홈페이지 있음',8:'법인',16:'개인',32:'신고 5년 이상',64:'입주청소',128:'거주·이사청소',256:'준공·인테리어 후',512:'특수·화재·쓰레기집',1024:'사무실·건물 정기'};
     let f=o.fx||0; if(k==='isa') f&=31; const good=(f&7)===7; Object.keys(tn).forEach(b=>{ b=+b; if(f&b){ FX.add(b); if(!(good&&b<=4)) used.push(tn[b]); } }); if(good) used.unshift('안전 확인 업체'); bPage=0; renderAll(); await wait(80);
     const n=+$$('#bCnt').textContent.replace(/\D/g,'')||0;
     let N=grpRows(k).filter(inLic).length; const list=[...document.querySelectorAll('#bRows tr')].map(t=>{ const td=[...t.querySelectorAll('td')].find(d=>d.querySelector('.badge,a,b')&&/[가-힣A-Za-z]/.test(d.textContent))||t.querySelectorAll('td')[0]; if(!td) return {}; const y=td.cloneNode(true), tg=[...y.querySelectorAll('.badge')].map(e=>e.textContent.trim()).filter(x=>/안전 확인|운영사|법인|개인/.test(x)); const sv=[...y.querySelectorAll('small,.svs,.svc,div,p')].map(e=>{const s=e.textContent.trim(); e.remove(); return s;}).filter(s=>/·/.test(s)).pop()||''; y.querySelectorAll('.badge,.ext').forEach(e=>e.remove()); let nm=(y.querySelector('b,a,strong')||y).textContent.trim(), rest=y.textContent.trim().slice(nm.length).trim(); return {b:nm,s:sv||(/·/.test(rest)?rest:''),t:tg}; }).filter(x=>x.b).slice(0,5);
@@ -239,7 +239,7 @@ async function run(k,r,o){ busy=true; const w=msg('<p>찾는 중입니다…</p>
   const no=[]; if(ctx.ai) no.push('AI가 질문을 이렇게 알아들었습니다. 다르면 다시 적어 주세요.'); if(r.mine) no.push('위에서 설정하신 우리 동네 기준입니다.');
   if(r.up) no.push(r.up+'에는 없어 시·군·구 전체로 넓혀 찾았습니다.'); if(x.merged) no.push('시·도 통합으로 광주도 함께 나옵니다.'); if(x.noGu) no.push('이 분야는 시·군·구로 나누지 않아 넓은 지역으로 찾았습니다.');
   if(x.dongOff) no.push('동 단위로는 나누지 못해 시·군·구 전체로 찾았습니다.'); if(x.miss.length) no.push(x.miss.join(', ')+' 조건은 이 분야 자료에 없어 빼고 찾았습니다.');
-  if(MEDK.has(k)&&o.good) no.push('병원·약국은 추천하지 않고 공개된 정보만 보여 드립니다.'); if(CLN9.has(k)&&(o.fx&7)===7) no.push('추천 대신 사업자, '+(k==='isa'?'이사 허가':'영업신고')+', 홈페이지 3가지가 확인된 곳만 골랐습니다. 작업 품질을 보증하지는 않습니다.'); if(CLN9.has(k)&&o.cheap) no.push('청소·이사는 가격을 싣지 않습니다. 업체에 직접 견적을 받아 보세요.');
+  if(MEDK.has(k)&&o.good) no.push('병원·약국은 추천하지 않고 공개된 정보만 보여 드립니다.'); if(CLN9.has(k)&&(o.fx&7)===7) no.push('추천 대신 사업자번호, '+(k==='isa'?'이사 허가':'영업신고')+', 홈페이지 3가지가 확인된 곳만 골랐습니다. 작업 품질을 보증하지는 않습니다.'); if(CLN9.has(k)&&o.cheap) no.push('청소·이사는 가격을 싣지 않습니다. 업체에 직접 견적을 받아 보세요.');
   if(MEDK.has(k)&&(o.now||o.night||o.sat||o.sun)) no.push('진료시간은 바뀔 수 있으니 가기 전에 전화로 확인하세요.'); if(k==='dent') no.push('가격을 공개한 치과병원만 있습니다. 동네 치과의원은 아직 없습니다.');
   const head=`<p class="n">${E(x.rg)} ${E(c.n)} ${x.n==null?'':(+x.n).toLocaleString()+'곳'}</p>${x.used.length?`<p><small>조건: ${E(x.used.join(' · '))}</small></p>`:''}${x.avg?`<p><small>${E(x.avg.replace(/원.*$/,'원'))}</small></p>`:''}`;
   const NV='https://search.naver.com/search.naver?query='+encodeURIComponent(x.rg+' '+c.n+' 후기');
